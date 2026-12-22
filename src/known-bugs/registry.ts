@@ -22,7 +22,8 @@ export const knownBugs = defineKnownBugs({
     title: 'Problem user: typing into Last Name overwrites First Name and leaves Last Name empty',
     status: 'open',
     step: 'Fill customer information',
-    symptom: /First Name field should hold "[^"]+"[\s\S]*Received: "[^"]+"/,
+    symptom:
+      /First Name field should hold "[^"]+", not the last name "([^"]+)"[\s\S]*Received: "\1"/,
   },
 });
 

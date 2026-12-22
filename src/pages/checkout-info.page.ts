@@ -24,7 +24,7 @@ export class CheckoutInfoPage {
   async expectCustomerInfoFilled(customer: Customer): Promise<void> {
     await expect(
       this.firstNameInput,
-      `First Name field should hold "${customer.firstName}"`,
+      `First Name field should hold "${customer.firstName}", not the last name "${customer.lastName}"`,
     ).toHaveValue(customer.firstName);
     await expect(
       this.lastNameInput,
