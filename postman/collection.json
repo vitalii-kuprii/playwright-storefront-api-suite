@@ -1,0 +1,165 @@
+{
+  "info": {
+    "name": "JSONPlaceholder users and posts",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "List users and store the first user id",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('expectedStatus', 200);",
+              "pm.variables.set('schemaName', 'users');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.collectionVariables.set('userId', pm.response.json()[0].id);"]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users",
+          "host": ["{{baseUrl}}"],
+          "path": ["users"]
+        }
+      }
+    },
+    {
+      "name": "List posts of the stored user",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('expectedStatus', 200);",
+              "pm.variables.set('schemaName', 'posts');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Every post belongs to the stored user', () => {",
+              "  const userId = Number(pm.collectionVariables.get('userId'));",
+              "  pm.response.json().forEach((post) => pm.expect(post.userId, `post ${post.id}`).to.eql(userId));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/posts?userId={{userId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["posts"],
+          "query": [
+            {
+              "key": "userId",
+              "value": "{{userId}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get a post that does not exist",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.variables.set('expectedStatus', 404);"]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response body is an empty object', () => {",
+              "  pm.expect(pm.response.json()).to.eql({});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/posts/{{missingPostId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["posts", "{{missingPostId}}"]
+        }
+      }
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": ["pm.variables.unset('expectedStatus');", "pm.variables.unset('schemaName');"]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const nonEmptyString = { type: 'string', pattern: '\\\\S' };",
+          "const positiveId = { type: 'integer', minimum: 1 };",
+          "const arrayOf = (properties) => ({",
+          "  type: 'array',",
+          "  minItems: 1,",
+          "  items: { type: 'object', required: Object.keys(properties), properties },",
+          "});",
+          "const schemas = {",
+          "  users: arrayOf({ id: positiveId, name: nonEmptyString, username: nonEmptyString, email: nonEmptyString }),",
+          "  posts: arrayOf({ id: positiveId, userId: positiveId, title: nonEmptyString, body: nonEmptyString }),",
+          "};",
+          "const expectedStatus = pm.variables.get('expectedStatus');",
+          "const schemaName = pm.variables.get('schemaName');",
+          "pm.test(`Status code is ${expectedStatus ?? 'declared by the request'}`, () => {",
+          "  pm.expect(expectedStatus, 'expectedStatus was not declared').to.not.be.undefined;",
+          "  pm.response.to.have.status(expectedStatus);",
+          "});",
+          "if (schemaName !== undefined) {",
+          "  pm.test(`Response body matches the ${schemaName} schema`, () => {",
+          "    pm.expect(schemas, `Unknown schema ${schemaName}`).to.have.property(schemaName);",
+          "    pm.response.to.have.jsonSchema(schemas[schemaName]);",
+          "  });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "userId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "missingPostId",
+      "value": "99999",
+      "type": "string"
+    }
+  ]
+}
