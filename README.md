@@ -44,20 +44,21 @@ The `problem user` checkout is reported as an **expected failure** for known bug
 
 ## Design decisions
 
-- **Layers:** page objects and API clients hold every locator and URL. Fixtures inject them, and specs read as scenarios built only from domain actions and `expect...` checks. ESLint forbids raw locators and the raw `request` fixture in `tests/`.
+- **Layers:** page objects and API clients hold every locator and URL. Each page declares its locators once as readonly fields in the constructor, and every method reuses them. Fixtures inject them, and specs read as scenarios built only from domain actions and `expect...` checks. ESLint forbids raw locators and the raw `request` fixture in `tests/`.
 - **Login:** a `setup` project logs in once per user and saves a separate storage state. UI tests start logged in. The `api` project has its own baseURL and no browser, login or setup dependency, so it runs alone in seconds.
 - **Known bugs:** one checkout scenario runs for both users. The problem user only declares `knownBug: 'SD-1'`. The typed `step` fixture marks the test as an expected failure only when the pinned step fails with the registered symptom. Any other failure, a different error, a bug that no longer reproduces, or a bug marked `fixed` that still fails all turn the test red. In a real project the status would come from the linked Jira ticket, not from a file in the repo.
 - **Money:** prices are read from the inventory page, and expected totals are calculated in integer cents with a named `TAX_RATE`, so float rounding cannot cause false results.
+- **Test data:** each test builds its own customer with faker and picks two random products from those every user can add (`src/test-data/checkout.data.ts`), so no test depends on fixed values or on another test. The failure message names the generated values, which is enough to reproduce a failure.
 - **API contracts:** clients return `{ status, body: unknown }` and parse JSON only for JSON responses. Tests assert the status first, then a strict zod schema through a custom `toMatchSchema` matcher. JSONPlaceholder fakes writes, so the POST test asserts 201 and the echoed payload, then asserts that reading the post back returns 404.
 - **Timeouts:** an explicit `actionTimeout` (10 s) and expect timeout (5 s) sit below the 30 s test timeout, so a broken step fails as a readable action or assertion error instead of a test timeout. There are no fixed waits; every check is a web-first assertion.
-- **Skipped on purpose:** CI pipeline, extra login and negative tests, tags and a test-data factory. The scope is one checkout scenario and two endpoints, and each of these would add structure without adding coverage here.
-- **At 500 tests and five engineers:** tags and sharded CI with a blob-report merge; known bugs synced from the issue tracker; a data factory and API-based state setup instead of UI clicks; component-level page fragments; code owners and lint rules as the shared contract.
+- **Skipped on purpose:** CI pipeline, extra login and negative tests, tags and a full test-data factory beyond the checkout customer and products. The scope is one checkout scenario and two endpoints, and each of these would add structure without adding coverage here.
+- **At 500 tests and five engineers:** tags and sharded CI with a blob-report merge; known bugs synced from the issue tracker; a shared data factory with seeded runs and API-based state setup instead of UI clicks; component-level page fragments; code owners and lint rules as the shared contract.
 
 ## Assumptions
 
 - The tax rate is 8%, as shown on the checkout overview (for example, $129.94 gives $10.40 tax). Tax is rounded half-up to the cent.
 - The credentials are the public saucedemo demo values. They live only in `.env.example` and `.env`, never in code.
-- The problem user can add only some products to the cart. The scenario uses Sauce Labs Backpack and Sauce Labs Bike Light, which both users can add, so the run reaches the real defect.
+- The problem user can add only some products to the cart. Each run picks two of the products both users can add (Sauce Labs Backpack, Bike Light, Onesie), so the scenario reaches the real defect. The cart and the overview list items in the order they were added.
 - Live check: typing into Last Name changes First Name, and Last Name stays empty. The test fails at that step, in the customer form check, before Continue shows "Last Name is required".
 - In Postman, the posts request uses the id of the first user returned by `/users`, not a hard-coded id. The missing post id is 99999.
 - JSONPlaceholder: `POST /posts` returns 201 with id 101, and `GET /posts/101` and `GET /posts/99999` return 404.

@@ -2,9 +2,7 @@ import type { SauceUser } from '../../src/config/env.ts';
 import { test } from '../../src/fixtures/ui.fixture.ts';
 import type { KnownBugId } from '../../src/known-bugs/registry.ts';
 import { calculateTotals } from '../../src/pricing/money.ts';
-
-const products = ['Sauce Labs Backpack', 'Sauce Labs Bike Light'];
-const customer = { firstName: 'Ann', lastName: 'Lee', postalCode: '12345' };
+import { createCustomer, pickProductsForCart } from '../../src/test-data/checkout.data.ts';
 
 const checkoutRuns: { user: SauceUser; knownBug?: KnownBugId }[] = [
   { user: 'standard' },
@@ -22,6 +20,9 @@ for (const { user, knownBug } of checkoutRuns) {
       checkoutInfoPage,
       checkoutOverviewPage,
     }) => {
+      const products = pickProductsForCart(2);
+      const customer = createCustomer();
+
       const expectedItems = await step('Read product prices', async () => {
         await inventoryPage.open();
         return Promise.all(

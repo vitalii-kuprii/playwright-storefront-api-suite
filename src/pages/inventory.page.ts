@@ -2,7 +2,13 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { parseMoney } from '../pricing/money.ts';
 
 export class InventoryPage {
-  constructor(private readonly page: Page) {}
+  private readonly productCards: Locator;
+  private readonly cartLink: Locator;
+
+  constructor(private readonly page: Page) {
+    this.productCards = page.getByTestId('inventory-item');
+    this.cartLink = page.getByTestId('shopping-cart-link');
+  }
 
   async open(): Promise<void> {
     await this.page.goto('/inventory.html');
@@ -24,12 +30,12 @@ export class InventoryPage {
   }
 
   async openCart(): Promise<void> {
-    await this.page.getByTestId('shopping-cart-link').click();
+    await this.cartLink.click();
   }
 
   private productCard(productName: string): Locator {
-    return this.page
-      .getByTestId('inventory-item')
-      .filter({ has: this.page.getByText(productName, { exact: true }) });
+    return this.productCards.filter({
+      has: this.page.getByTestId('inventory-item-name').getByText(productName, { exact: true }),
+    });
   }
 }
