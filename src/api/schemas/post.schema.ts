@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const newPostSchema = z.strictObject({
+const newPostSchema = z.strictObject({
   userId: z.number().int().positive(),
   title: z.string(),
   body: z.string(),

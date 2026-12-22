@@ -1,7 +1,7 @@
 import type { SauceUser } from '../../src/config/env.ts';
 import { test } from '../../src/fixtures/ui.fixture.ts';
 import type { KnownBugId } from '../../src/known-bugs/registry.ts';
-import { calculateTotals } from '../../src/utils/money.ts';
+import { calculateTotals } from '../../src/pricing/money.ts';
 
 const products = ['Sauce Labs Backpack', 'Sauce Labs Bike Light'];
 const customer = { firstName: 'Ann', lastName: 'Lee', postalCode: '12345' };
@@ -15,7 +15,7 @@ for (const { user, knownBug } of checkoutRuns) {
   test.describe(`${user} user`, () => {
     test.use({ user, knownBug });
 
-    test('checkout overview shows the chosen items with correct item total, tax and total', async ({
+    test('checkout with two products shows them on the overview with correct item total, tax and total', async ({
       step,
       inventoryPage,
       cartPage,

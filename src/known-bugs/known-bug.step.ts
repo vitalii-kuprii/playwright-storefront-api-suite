@@ -4,12 +4,8 @@ import { knownBugs, type KnownBug, type KnownBugId, type StepName } from './regi
 
 export type Step = <T>(name: StepName, body: () => Promise<T>) => Promise<T>;
 
-async function runPinnedStep<T>(
-  bugId: KnownBugId,
-  bug: KnownBug,
-  body: () => Promise<T>,
-): Promise<T> {
-  const label = `${bugId}: ${bug.title}`;
+async function runPinnedStep<T>(bug: KnownBug, body: () => Promise<T>): Promise<T> {
+  const label = `${bug.id}: ${bug.title}`;
   const outcome = await body().then(
     (value) => ({ passed: true as const, value }),
     (error: unknown) => ({ passed: false as const, error }),
@@ -35,16 +31,16 @@ export function createKnownBugStep(bugId: KnownBugId | undefined): {
   let pinnedStepRan = false;
 
   const runStep = <T>(name: StepName, body: () => Promise<T>): Promise<T> => {
-    if (bugId === undefined || bug === undefined || bug.step !== name) return body();
+    if (bug === undefined || bug.step !== name) return body();
     pinnedStepRan = true;
-    return runPinnedStep(bugId, bug, body);
+    return runPinnedStep(bug, body);
   };
 
   const step: Step = (name, body) => test.step(name, () => runStep(name, body));
 
   const ensurePinnedStepRan = (): void => {
     if (bug?.status === 'open' && !pinnedStepRan) {
-      throw new Error(`${bugId} is declared but its step "${bug.step}" never ran`);
+      throw new Error(`${bug.id} is declared but its step "${bug.step}" never ran`);
     }
   };
 

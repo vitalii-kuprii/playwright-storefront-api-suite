@@ -21,7 +21,13 @@
           "listen": "test",
           "script": {
             "type": "text/javascript",
-            "exec": ["pm.collectionVariables.set('userId', pm.response.json()[0].id);"]
+            "exec": [
+              "pm.test(\"First user id is stored for the next request\", () => {",
+              "  const firstUserId = pm.response.json()[0].id;",
+              "  pm.expect(firstUserId).to.be.a(\"number\");",
+              "  pm.collectionVariables.set(\"userId\", firstUserId);",
+              "});"
+            ]
           }
         }
       ],
@@ -153,7 +159,7 @@
   "variable": [
     {
       "key": "userId",
-      "value": "1",
+      "value": "",
       "type": "string"
     },
     {

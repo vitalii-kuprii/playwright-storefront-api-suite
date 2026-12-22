@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { parseMoney } from '../utils/money.ts';
+import { parseMoney } from '../pricing/money.ts';
 
 export class InventoryPage {
   constructor(private readonly page: Page) {}

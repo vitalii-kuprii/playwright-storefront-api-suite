@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { formatMoney, type OrderItem, type OrderTotals } from '../utils/money.ts';
+import { formatMoney, TAX_RATE, type OrderItem, type OrderTotals } from '../pricing/money.ts';
 
 export class CheckoutOverviewPage {
   constructor(private readonly page: Page) {}
@@ -22,7 +22,7 @@ export class CheckoutOverviewPage {
     ).toHaveText(`Item total: ${formatMoney(expectedTotals.itemTotalCents)}`);
     await expect(
       this.page.getByTestId('tax-label'),
-      'Tax should be 8% of the item total',
+      `Tax should be ${TAX_RATE * 100}% of the item total`,
     ).toHaveText(`Tax: ${formatMoney(expectedTotals.taxCents)}`);
     await expect(
       this.page.getByTestId('total-label'),
