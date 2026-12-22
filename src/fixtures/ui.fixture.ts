@@ -1,3 +1,4 @@
+import { faker } from '@faker-js/faker';
 import { test as base } from '@playwright/test';
 import { resolve } from 'node:path';
 import type { SauceUser } from '../config/env.ts';
@@ -43,6 +44,8 @@ export const test = setup.extend<ScenarioOptions & ScenarioFixtures>({
   knownBug: [undefined, { option: true }],
   storageState: async ({ user }, use) => use(getStorageStatePath(user)),
   step: async ({ knownBug }, use, testInfo) => {
+    const seed = faker.seed(process.env.FAKER_SEED ? Number(process.env.FAKER_SEED) : undefined);
+    testInfo.annotations.push({ type: 'faker seed', description: String(seed) });
     const { step, ensurePinnedStepRan } = createKnownBugStep(knownBug);
     await use(step);
     if (testInfo.status === 'passed') ensurePinnedStepRan();

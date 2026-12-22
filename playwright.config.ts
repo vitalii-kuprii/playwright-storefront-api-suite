@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { getBaseUrl } from './src/config/env.ts';
 
 const isCI = Boolean(process.env.CI);
 
@@ -22,7 +23,7 @@ export default defineConfig({
       testMatch: /setup\/.*\.setup\.ts/,
       use: {
         ...devices['Desktop Chrome'],
-        baseURL: 'https://www.saucedemo.com',
+        baseURL: getBaseUrl('ui'),
         testIdAttribute: 'data-test',
       },
     },
@@ -32,7 +33,7 @@ export default defineConfig({
       dependencies: ['setup'],
       use: {
         ...devices['Desktop Chrome'],
-        baseURL: 'https://www.saucedemo.com',
+        baseURL: getBaseUrl('ui'),
         testIdAttribute: 'data-test',
       },
     },
@@ -40,7 +41,7 @@ export default defineConfig({
       name: 'api',
       testMatch: /api\/.*\.spec\.ts/,
       use: {
-        baseURL: 'https://jsonplaceholder.typicode.com',
+        baseURL: getBaseUrl('api'),
         extraHTTPHeaders: { Accept: 'application/json' },
       },
     },

@@ -14,6 +14,10 @@ function readVariable(name: string): string {
   return value;
 }
 
+export function getBaseUrl(target: 'ui' | 'api'): string {
+  return readVariable(target === 'ui' ? 'UI_BASE_URL' : 'API_BASE_URL');
+}
+
 export const sauceUsers = ['standard', 'problem'] as const;
 export type SauceUser = (typeof sauceUsers)[number];
 
