@@ -41,6 +41,7 @@ export default tseslint.config(
       'playwright/no-force-option': 'error',
       'playwright/no-networkidle': 'error',
       'playwright/prefer-web-first-assertions': 'error',
+      'playwright/expect-expect': ['error', { assertFunctionPatterns: ['^expect[A-Z]'] }],
     },
   },
   {
